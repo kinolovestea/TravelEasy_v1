@@ -18,7 +18,7 @@ struct DistanceView: View {
     var body: some View {
         VStack(spacing: 16) {
             Text("How far are you willing to go?")
-                .font(.title3).bold()
+                .font(.title2).bold()
 
             ForEach(bands, id: \.self) { band in
                 Button {
@@ -27,6 +27,7 @@ struct DistanceView: View {
                     generateAndGo()     //only jump to next page if matching data found
                 } label: {
                     Text(band.title)
+                        .font(.system(size: 20))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(Color(.systemGray6))

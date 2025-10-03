@@ -18,6 +18,12 @@ struct LocationView: View {
 
     var body: some View {
         VStack(spacing: 20) {
+            Image("mainpagebg")
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 360)
+                .accessibilityHidden(true)
+            
             Text("TravelEasy")
                 .font(.largeTitle).bold()
 
