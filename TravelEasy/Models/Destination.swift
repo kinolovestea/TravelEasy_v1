@@ -36,3 +36,11 @@ struct Destination: Identifiable, Codable {
     }
 }
 
+extension Destination {
+    var imageAssetName: String {
+        return "\(name)_\(country)"
+            .lowercased()
+            .replacingOccurrences(of: " ", with: "_")
+    }
+}
+

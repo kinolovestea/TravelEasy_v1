@@ -32,6 +32,7 @@ struct DistanceView: View {
                         .padding(.vertical, 14)
                         .background(Color(.systemGray6))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .shadow(color: .black.opacity(0.1), radius: 3, y: 2)
                 }
                 .buttonStyle(.plain)
             }
@@ -44,6 +45,7 @@ struct DistanceView: View {
                 generateAndGo()
             } label: {
                 Text("Surprise me!")
+                    .font(.title3)
                     .bold()
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
@@ -66,3 +68,9 @@ struct DistanceView: View {
         }
     }
 }
+
+//#Preview {
+    //DistanceView(generateAndGo: {})
+        //.environment(RecommendationViewModel())
+//}
+

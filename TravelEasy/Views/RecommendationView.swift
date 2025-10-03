@@ -16,7 +16,14 @@ struct RecommendationView: View {
     var body: some View {
         VStack(alignment: .center, spacing: 16) {
             if let d = vm.recommended {
-                Text("Your perfect destination").font(.title2).bold()
+                Text("Your perfect destination").font(.title).bold()
+                    .padding(.top, 16)
+            
+                Image(d.imageAssetName) //attach image of that destination
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 350)
+                    .cornerRadius(12)
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("\(d.name), \(d.country)")
