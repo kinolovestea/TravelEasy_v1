@@ -1,0 +1,10 @@
+//
+//  .gitignore
+//  TravelEasy
+//
+//  Created by Yu on 10/4/25.
+//
+
+# Xcode user state files
+*.xcuserstate
+
