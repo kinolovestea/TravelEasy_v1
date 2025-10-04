@@ -2,13 +2,12 @@
 //  Destination.swift
 //  TravelEasy
 //
-//  Created by Yu on 9/5/25.
-//
+
 
 import Foundation
+import CoreLocation //for coordinates
 
 //represent a travel destination with basic metadata
-
 struct Destination: Identifiable, Codable {
     let id: UUID
     let name: String
@@ -20,10 +19,12 @@ struct Destination: Identifiable, Codable {
     let weatherEmoji: String
     let transportOptions: [Transport]
 
-    init(id: UUID = UUID(), // enable decode from JSON/database later
-         name: String, country: String, typicalBand: DistanceBand,
-         bestFor: [Mood], activities: [String], avgTempC: Int,
-         weatherEmoji: String, transportOptions: [Transport]) {
+    init(
+        id: UUID = UUID(),
+        name: String, country: String, typicalBand: DistanceBand,
+        bestFor: [Mood], activities: [String], avgTempC: Int,
+        weatherEmoji: String, transportOptions: [Transport],
+    ) {
         self.id = id
         self.name = name
         self.country = country
