@@ -10,11 +10,14 @@ import SwiftUI
 @main
 struct TravelEasyApp: App {
     @State private var vm = RecommendationViewModel()
+    private let persistence = PersistenceController.shared
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MainTabView()
                 .environment(vm)
+                .environment(\.managedObjectContext,
+                            persistence.container.viewContext)
         }
     }
 }
