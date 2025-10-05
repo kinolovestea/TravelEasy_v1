@@ -52,7 +52,7 @@ struct PersistenceController {
         desc?.setOption(true as NSNumber, forKey: NSInferMappingModelAutomaticallyOption)
         
         container.loadPersistentStores { _, error in
-            if let error = error as NSError? {
+            if let error = error as NSError? { // Error handling: checks for store loading
                 fatalError("❌ Unresolved error \(error), \(error.userInfo)")
             }
         }

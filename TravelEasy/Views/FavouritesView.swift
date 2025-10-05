@@ -69,14 +69,14 @@ struct FavouritesView: View {
         do {
             try context.save()
             print("🗑️ Deleted:", fav.name ?? "")
-        } catch {
+        } catch { // Error handling: catches save failures
             print("❌ Delete failed:", error.localizedDescription)
-            context.rollback()
+            context.rollback() // Error handling: reverts changes on failure
         }
     }
     
 }
 
-#Preview {
-    FavouritesView()
-}
+//#Preview {
+    //FavouritesView()
+//}
