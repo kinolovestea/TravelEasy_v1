@@ -87,7 +87,21 @@ struct LocalDestinationRepository: DestinationRepository {
                         activities: ["Inca Trail", "Ancient ruins", "Sacred Valley"],
                         avgTempC: 12, weatherEmoji: "🌤️",
                         transportOptions: [.plane],
-                        latitude: -13.1631, longitude: -72.5450)
+                        latitude: -13.1631, longitude: -72.5450),
+            
+            Destination(name: "Brisbane", country: "Australia",
+                        typicalBand: .h1_2, bestFor: [.vibrant, .chill],
+                        activities: ["South Bank Parklands", "Brisbane Riverwalk", "Fortitude Valley"],
+                        avgTempC: 25, weatherEmoji: "🌞",
+                        transportOptions: [.plane],
+                        latitude: -27.4698, longitude: 153.0251),
+
+            Destination(name: "Jervis Bay", country: "Australia",
+                        typicalBand: .h1_2, bestFor: [.chill, .adventurous],
+                        activities: ["Hyams Beach", "Dolphin Watching", "Kayaking"],
+                        avgTempC: 22, weatherEmoji: "🐚",
+                        transportOptions: [.plane, .train],
+                        latitude: -35.0667, longitude: 150.7000)
             
         ]
     }
