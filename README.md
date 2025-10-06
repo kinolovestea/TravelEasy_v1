@@ -64,6 +64,9 @@ Project tracked with Git and commit history
 ##Testing
 Passed through XCTest in TravelEasyTests file
 
+##App Documentation
+pdf attached in the zip file
+
 
 
 
