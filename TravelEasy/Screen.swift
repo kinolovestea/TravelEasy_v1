@@ -14,6 +14,7 @@ enum Screen: Hashable {
     case location
     case mood
     case distance
+    case options
     case recommendation
 }
 

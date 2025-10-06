@@ -21,14 +21,24 @@ struct ContentView: View {
                     case .mood:
                         MoodView(
                             onPick: { _ in path.append(.distance) },
-                            // always enter Mood fresh
                             onAppearReset: { vm.resetForEnteringMood() }
                         )
                     case .distance:
                         DistanceView(generateAndGo: {
-                            vm.generateRecommendation()
-                            if vm.recommended != nil { path.append(.recommendation) }
+                            // generate multiple
+                            vm.generateMultipleRecommendations()
+                            if !vm.recommendedOptions.isEmpty {
+                                path.append(.options)
+                            }
                         })
+                    case .options:
+                        RecommendationOptionsView(
+                            destinations: vm.recommendedOptions,
+                            onSelect: { destination in
+                                vm.selectDestination(destination)
+                                path.append(.recommendation)
+                            }
+                        )
                     case .recommendation:
                         RecommendationView(tryAnother: {
                             vm.resetForEnteringMood()
@@ -44,4 +54,3 @@ struct ContentView: View {
     ContentView()
         .environment(RecommendationViewModel())
 }
-

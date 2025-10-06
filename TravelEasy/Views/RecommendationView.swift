@@ -5,7 +5,6 @@
 //  Modified by Yu on 4/10/25.
 //
 
-
 import SwiftUI
 import MapKit
 
@@ -17,6 +16,8 @@ struct RecommendationView: View {
     @StateObject private var weatherService = WeatherService() // add real-time weather
     @State private var isFavourite = false // favourite
     @State private var showMapSheet = false
+    @State private var showItinerarySheet = false // for itinerary
+    
     private let contentWidth: CGFloat = 350
     
     
@@ -42,6 +43,23 @@ struct RecommendationView: View {
                         // Destination info card and real-time weather
                         destinationInfoCard(for: d)
                         
+                        // Plan Itinerary button
+                        Button {
+                            generateItinerary(for: d)
+                        } label: {
+                            HStack {
+                                Image(systemName: "calendar.badge.plus")
+                                Text("Plan Itinerary")
+                                    .fontWeight(.semibold)
+                            }
+                            .padding()
+                            .frame(width: contentWidth)
+                            .background(Color.pink)
+                            .foregroundStyle(.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                        .buttonStyle(.plain)
+                        
                         // Map if we have a coordinate
                         if let coord = weatherService.lastCoordinate {
                             destinationMap(for: d, coordinate: coord)
@@ -60,7 +78,7 @@ struct RecommendationView: View {
             }
             
             
-            // “Try Another” button
+            // "Try Another" button
             Button("Try Another 🔄") {
                 tryAnother()
             }
@@ -138,6 +156,15 @@ struct RecommendationView: View {
             }
         }
         
+        // 🆕 for itinerary
+        .sheet(isPresented: $showItinerarySheet) {
+            if let d = vm.recommended {
+                NavigationStack {
+                    ItineraryView(itinerary: ItineraryGenerator.generate(for: d, days: 5))
+                }
+            }
+        }
+        
         // when the recommendation changes, resolve precise coords then fetch current weather
         .task(id: vm.recommended?.id) {
             weatherService.current = nil
@@ -148,6 +175,13 @@ struct RecommendationView: View {
         }
     }
 
+    // Mark: helper method
+    
+    // generate itinerary
+    private func generateItinerary(for destination: Destination) {
+        showItinerarySheet = true
+    }
+    
     
     // Mark: subviews and helpers
 

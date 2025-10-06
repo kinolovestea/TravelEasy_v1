@@ -9,7 +9,7 @@ import Observation
 import Foundation
 
 
-// ViewModel in MVVM: Single source of truth for the app’s recommendation flow
+// ViewModel in MVVM: Single source of truth for the app's recommendation flow
 // Talks to Repository and Strategy
 // Use @Observable so Views can automatically update when state changes
 
@@ -18,6 +18,7 @@ import Foundation
 class RecommendationViewModel {
     var prefs = TravelPreferences(origin: "Sydney, Australia")
     var recommended: Destination?
+    var recommendedOptions: [Destination] = [] //new
     var error: AppError?
     
     // Repository (data): follows the DestinationRepository protocol
@@ -32,7 +33,7 @@ class RecommendationViewModel {
     }
     
     
-    //generate a recommendation based on current preference
+    // generate a recommendation based on current preference
     func generateRecommendation() {
         do {
             try prefs.validate()
@@ -46,9 +47,40 @@ class RecommendationViewModel {
         }
     }
     
+    // new: generate multiple recommendations (1-3) based on current preference
+    func generateMultipleRecommendations() {
+        do {
+            try prefs.validate()
+            
+            // use multiple recommendations strategy
+            let multiStrategy = MultipleRecommendationsStrategy(maxResults: 3)
+            let destinations = try multiStrategy.recommendMultiple(
+                from: repo.allDestinations(),
+                prefs: prefs
+            )
+            
+            self.recommendedOptions = destinations
+            self.recommended = destinations.first  // also set first as default
+            self.error = nil
+            
+        } catch let appErr as AppError {
+            self.error = appErr
+            self.recommendedOptions = []
+        } catch {
+            self.error = .network(error.localizedDescription)
+            self.recommendedOptions = []
+        }
+    }
+    
+    // new: select one destination from multiple options
+    func selectDestination(_ destination: Destination) {
+        self.recommended = destination
+    }
+    
     // go back to mood page with previous selected cleared
     func resetForEnteringMood() {
         recommended = nil
+        recommendedOptions = []  // 🆕 also clear options
         error = nil
         prefs.mood = nil
         prefs.distance = nil
@@ -59,6 +91,7 @@ class RecommendationViewModel {
     func resetAllKeepingOrigin() {
         let origin = prefs.origin
         recommended = nil
+        recommendedOptions = []  // also clear options
         error = nil
         prefs = TravelPreferences(origin: origin)
     }
@@ -66,7 +99,7 @@ class RecommendationViewModel {
     // reserved for future extension
     func reset() {
         recommended = nil
+        recommendedOptions = []  // also clear options
         prefs = TravelPreferences()
     }
 }
-

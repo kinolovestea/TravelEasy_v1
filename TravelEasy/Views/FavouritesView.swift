@@ -10,6 +10,7 @@ import CoreData
 
 struct FavouritesView: View {
     @Environment(\.managedObjectContext) private var context
+    @Environment(RecommendationViewModel.self) private var vm
     
     @FetchRequest(
         entity: FavouriteDestination.entity(),
@@ -34,13 +35,24 @@ struct FavouritesView: View {
             } else {
                 List {
                     ForEach(favourites) { fav in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("\(fav.name ?? ""), \(fav.country ?? "")")
-                                .font(.headline)
-                            Text(fav.timestamp?.formatted(date: .abbreviated, time: .omitted) ?? "")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                        NavigationLink {
+                            if let destination = findDestination(fav) {
+                                RecommendationView(tryAnother: {})
+                                    .onAppear {
+                                        vm.recommended = destination
+                                    }
+                            }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("\(fav.name ?? ""), \(fav.country ?? "")")
+                                    .font(.headline)
+                                Text(fav.timestamp?.formatted(date: .abbreviated, time: .omitted) ?? "")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
+                        
+                        
                         .swipeActions {
                             Button(role: .destructive) {
                                 delete(fav)
@@ -60,6 +72,14 @@ struct FavouritesView: View {
                 
                 .navigationTitle("My Favourites")
             }
+        }
+    }
+    
+    // find the detailed destination
+    private func findDestination(_ fav: FavouriteDestination) -> Destination? {
+        let repo = LocalDestinationRepository()
+        return repo.allDestinations().first { dest in
+            dest.name == fav.name && dest.country == fav.country
         }
     }
     
