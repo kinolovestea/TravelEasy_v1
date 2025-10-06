@@ -2,11 +2,12 @@
 //  TravelEasyTests.swift
 //  TravelEasyTests
 //
-//  Created by Yu on 9/8/25.
+//  Modified by Yu on 6/10/25.
 //
 
 
 import XCTest
+import CoreLocation
 @testable import TravelEasy
 
 
@@ -15,7 +16,9 @@ private extension Destination {
         name: String,
         country: String = "Test",
         band: DistanceBand,
-        bestFor: [Mood]
+        bestFor: [Mood],
+        latitude: Double = -33.8688,  // sample Sydney location
+        longitude: Double = 151.2093
     ) -> Destination {
         Destination(
             name: name,
@@ -25,7 +28,9 @@ private extension Destination {
             activities: ["Test"],
             avgTempC: 20,
             weatherEmoji: "",
-            transportOptions: [.plane]
+            transportOptions: [.plane],
+            latitude: latitude,
+            longitude: longitude
         )
     }
 }
@@ -37,10 +42,14 @@ final class TravelEasyCoreTests: XCTestCase {
 
     func testStrategy_ReturnsMatch_ForMoodAndDistance() throws {
         // Arrange
+
         let pool: [Destination] = [
-            .make(name: "A", band: .h1_2, bestFor: [.chill]),
-            .make(name: "B", band: .h3_5, bestFor: [.adventurous]),
-            .make(name: "C", band: .h1_2, bestFor: [.chill, .peaceful]),
+            .make(name: "A", band: .h1_2, bestFor: [.chill],
+                  latitude: -37.8136, longitude: 144.9631),  // Melbourne
+            .make(name: "B", band: .h3_5, bestFor: [.adventurous],
+                  latitude: -31.9505, longitude: 115.8605),  // Perth
+            .make(name: "C", band: .h1_2, bestFor: [.chill, .peaceful],
+                  latitude: -27.4705, longitude: 153.0260),  // Brisbane
         ]
         var prefs = TravelPreferences(origin: "Sydney, Australia")
         prefs.mood = .chill
@@ -54,7 +63,12 @@ final class TravelEasyCoreTests: XCTestCase {
 
         // Assert
         XCTAssertTrue(dest.bestFor.contains(.chill))
-        XCTAssertEqual(dest.typicalBand, .h1_2)
+        // Distance band is now calculated dynamically, so just check it's a short flight
+        let hours = DistanceCalculator.estimatedFlightHours(
+            from: prefs.originCoordinate,
+            to: dest.coordinate
+        )
+        XCTAssertLessThan(hours, 3.0)
     }
 
     
@@ -89,16 +103,17 @@ final class TravelEasyCoreTests: XCTestCase {
     // 3. No match case triggers AppError.noMatch
 
     func testStrategy_NoMatch_ThrowsNoMatch() {
-        // Arrange: pool has only adventurous 5+ hours
+        // Use far destination for h5_plus
         let pool: [Destination] = [
-            .make(name: "X", band: .h5_plus, bestFor: [.adventurous])
+            .make(name: "X", band: .h5_plus, bestFor: [.adventurous],
+                  latitude: 48.8566, longitude: 2.3522)  // Paris - far from Sydney
         ]
         var prefs = TravelPreferences(origin: "Sydney, Australia")
+        prefs.originCoordinate = CLLocationCoordinate2D(latitude: -33.8688, longitude: 151.2093)
         prefs.mood = .chill
         prefs.distance = .h1_2
         let strategy = SimpleRecommendationStrategy()
 
-        // Act + Assert
         XCTAssertThrowsError(try strategy.recommend(from: pool, prefs: prefs)) { error in
             XCTAssertTrue(error is AppError)
             if case AppError.noMatch = error {
@@ -112,12 +127,14 @@ final class TravelEasyCoreTests: XCTestCase {
     // 4. ViewModel successfully gives recommendation & clears error
 
     func testViewModel_GenerateRecommendation_SetsRecommended() {
+        // Use nearby destinations
         let pool: [Destination] = [
-            .make(name: "C1", band: .h1_2, bestFor: [.chill]),
-            .make(name: "C2", band: .h1_2, bestFor: [.chill]),
+            .make(name: "C1", band: .h1_2, bestFor: [.chill],
+                  latitude: -37.8136, longitude: 144.9631),
+            .make(name: "C2", band: .h1_2, bestFor: [.chill],
+                  latitude: -27.4705, longitude: 153.0260),
         ]
 
-        // A tiny in-memory repo to isolate the test
         struct InMemoryRepo: DestinationRepository {
             let data: [Destination]
             func allDestinations() -> [Destination] { data }
@@ -128,16 +145,14 @@ final class TravelEasyCoreTests: XCTestCase {
             strategy: SimpleRecommendationStrategy()
         )
         vm.prefs.origin = "Sydney, Australia"
+        vm.prefs.originCoordinate = CLLocationCoordinate2D(latitude: -33.8688, longitude: 151.2093)
         vm.prefs.mood = .chill
         vm.prefs.distance = .h1_2
 
-        // Act
         vm.generateRecommendation()
 
-        // Assert
         XCTAssertNotNil(vm.recommended)
         XCTAssertNil(vm.error)
-        XCTAssertEqual(vm.recommended?.typicalBand, .h1_2)
         XCTAssertTrue(vm.recommended?.bestFor.contains(.chill) ?? false)
     }
 
@@ -190,4 +205,93 @@ final class TravelEasyCoreTests: XCTestCase {
         XCTAssertNil(vm.recommended)
         XCTAssertNil(vm.error)
     }
+    
+    
+    // 7. Test DistanceCalculator calculates correct flight hours
+    func testDistanceCalculator_CalculatesFlightHours() {
+        // Sydney to Shanghai coordinates
+        let sydney = CLLocationCoordinate2D(latitude: -33.8688, longitude: 151.2093)
+        let shanghai = CLLocationCoordinate2D(latitude: 31.2304, longitude: 121.4737)
+        
+        let hours = DistanceCalculator.estimatedFlightHours(from: sydney, to: shanghai)
+        
+        // Should be around 10-11 hours
+        XCTAssertGreaterThan(hours, 9.5)
+        XCTAssertLessThan(hours, 12.0)
+    }
+
+    // 8. Test DistanceCalculator converts hours to correct band
+    func testDistanceCalculator_ConvertsToBand() {
+        XCTAssertEqual(DistanceCalculator.hoursToBand(1.5), .h1_2)
+        XCTAssertEqual(DistanceCalculator.hoursToBand(2.4), .h1_2)
+        XCTAssertEqual(DistanceCalculator.hoursToBand(3.0), .h3_5)
+        XCTAssertEqual(DistanceCalculator.hoursToBand(5.0), .h3_5)
+        XCTAssertEqual(DistanceCalculator.hoursToBand(6.0), .h5_plus)
+        XCTAssertEqual(DistanceCalculator.hoursToBand(10.0), .h5_plus)
+    }
+
+    // 9. Test Strategy uses dynamic distance calculation based on origin coordinates
+    func testStrategy_UsesOriginCoordinates_ForDistanceFiltering() {
+        // Destinations with coordinates
+        let melbourne = Destination(
+            name: "Melbourne", country: "Australia",
+            typicalBand: .h1_2, bestFor: [.chill],
+            activities: ["Test"], avgTempC: 20, weatherEmoji: "",
+            transportOptions: [.plane],
+            latitude: -37.8136, longitude: 144.9631
+        )
+        
+        let shanghai = Destination(
+            name: "Shanghai", country: "China",
+            typicalBand: .h5_plus, bestFor: [.chill],
+            activities: ["Test"], avgTempC: 20, weatherEmoji: "",
+            transportOptions: [.plane],
+            latitude: 31.2304, longitude: 121.4737
+        )
+        
+        let pool = [melbourne, shanghai]
+        
+        // User in Sydney looking for 1-2 hour flights
+        var prefs = TravelPreferences(origin: "Sydney, Australia")
+        prefs.originCoordinate = CLLocationCoordinate2D(latitude: -33.8688, longitude: 151.2093)
+        prefs.mood = .chill
+        prefs.distance = .h1_2
+        prefs.surprise = false
+        
+        let strategy = SimpleRecommendationStrategy()
+        let result = try? strategy.recommend(from: pool, prefs: prefs)
+        
+        // Should return Melbourne (short flight) not Shanghai (long flight)
+        XCTAssertEqual(result?.name, "Melbourne")
+    }
+
+    // 10. Test TravelPreferences stores origin coordinates correctly
+    func testTravelPreferences_StoresOriginCoordinates() {
+        var prefs = TravelPreferences(origin: "Sydney, Australia")
+        
+        // Default should be Sydney coordinates
+        XCTAssertEqual(prefs.originCoordinate.latitude, -33.8688, accuracy: 0.01)
+        XCTAssertEqual(prefs.originCoordinate.longitude, 151.2093, accuracy: 0.01)
+        
+        // Change to Shanghai
+        prefs.originCoordinate = CLLocationCoordinate2D(latitude: 31.2304, longitude: 121.4737)
+        XCTAssertEqual(prefs.originCoordinate.latitude, 31.2304, accuracy: 0.01)
+        XCTAssertEqual(prefs.originCoordinate.longitude, 121.4737, accuracy: 0.01)
+    }
+
+    // 11. Test Destination has coordinate property
+    func testDestination_HasCoordinateProperty() {
+        let dest = Destination(
+            name: "Paris", country: "France",
+            typicalBand: .h5_plus, bestFor: [.vibrant],
+            activities: ["Test"], avgTempC: 17, weatherEmoji: "",
+            transportOptions: [.plane],
+            latitude: 48.8566, longitude: 2.3522
+        )
+        
+        XCTAssertEqual(dest.coordinate.latitude, 48.8566, accuracy: 0.01)
+        XCTAssertEqual(dest.coordinate.longitude, 2.3522, accuracy: 0.01)
+    }
+
 }
+
