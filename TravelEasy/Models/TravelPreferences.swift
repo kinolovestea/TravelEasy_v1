@@ -2,15 +2,20 @@
 //  TravelPreferences.swift
 //  TravelEasy
 //
-//  Created by Yu on 9/5/25.
+//  Modified by Yu on 6/10/25.
 //
 
 import Foundation
+import CoreLocation
 
 //store user-selected preference
 
 struct TravelPreferences: Codable {
     var origin: String = "Sydney, Australia"
+    var originCoordinate: CLLocationCoordinate2D = CLLocationCoordinate2D(
+            latitude: -33.8688,
+            longitude: 151.2093
+        ) // Sydney default coordinates
     var mood: Mood?
     var distance: DistanceBand?
     var surprise: Bool = false
@@ -33,6 +38,22 @@ struct TravelPreferences: Codable {
     }
 }
 
+
+// Make CLLocationCoordinate2D Codable for saving preferences
+extension CLLocationCoordinate2D: Codable {
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.unkeyedContainer()
+        try container.encode(latitude)
+        try container.encode(longitude)
+    }
+    
+    public init(from decoder: Decoder) throws {
+        var container = try decoder.unkeyedContainer()
+        let latitude = try container.decode(Double.self)
+        let longitude = try container.decode(Double.self)
+        self.init(latitude: latitude, longitude: longitude)
+    }
+}
 
 // Mood categories
 enum Mood: String, CaseIterable, Codable {

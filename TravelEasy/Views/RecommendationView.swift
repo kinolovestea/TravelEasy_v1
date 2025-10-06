@@ -16,7 +16,9 @@ struct RecommendationView: View {
     
     @StateObject private var weatherService = WeatherService() // add real-time weather
     @State private var isFavourite = false // favourite
+    @State private var showMapSheet = false
     private let contentWidth: CGFloat = 350
+    
     
     var body: some View {
         VStack(spacing: 0) {
@@ -116,6 +118,26 @@ struct RecommendationView: View {
         .toolbarBackground(Color.clear, for: .navigationBar)
         .toolbarBackground(.hidden, for: .navigationBar)
         
+        // for map
+        .sheet(isPresented: $showMapSheet) {
+            if let coord = weatherService.lastCoordinate, let d = vm.recommended {
+                NavigationStack {
+                    Map {
+                        Marker(d.name, coordinate: coord)
+                    }
+                    .navigationTitle(d.name)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Done") {
+                                showMapSheet = false
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
         // when the recommendation changes, resolve precise coords then fetch current weather
         .task(id: vm.recommended?.id) {
             weatherService.current = nil
@@ -129,14 +151,32 @@ struct RecommendationView: View {
     
     // Mark: subviews and helpers
 
-    // show map if coordinate is available
+    // show map if coordinate is available - clickable to open full map
     private func destinationMap(for d: Destination, coordinate: CLLocationCoordinate2D) -> some View {
-        Map {
-            Marker("\(d.name)", coordinate: coordinate)
+        Button {
+            showMapSheet = true
+        } label: {
+            Map(interactionModes: []) {
+                Marker("\(d.name)", coordinate: coordinate)
+            }
+            .frame(height: 200)
+            .frame(width: contentWidth)
+            .cornerRadius(12)
+            .overlay(
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .padding(8)
+                            .background(.ultraThinMaterial)
+                            .clipShape(Circle())
+                            .padding(8)
+                    }
+                }
+            )
         }
-        .frame(height: 200)
-        .frame(width: contentWidth)
-        .cornerRadius(12)
+        .buttonStyle(.plain)
     }
 
     // show info card (pink background)
