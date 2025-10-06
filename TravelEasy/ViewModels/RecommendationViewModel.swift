@@ -7,6 +7,7 @@
 
 import Observation
 import Foundation
+import CoreLocation
 
 
 // ViewModel in MVVM: Single source of truth for the app's recommendation flow
@@ -30,8 +31,15 @@ class RecommendationViewModel {
          strategy: RecommendationStrategy = SimpleRecommendationStrategy()) {
         self.repo = repo
         self.strategy = strategy
+        self.prefs = TravelPreferences.load()
     }
     
+  
+    func updateOrigin(_ newOrigin: String, coordinate: CLLocationCoordinate2D) {
+        prefs.origin = newOrigin
+        prefs.originCoordinate = coordinate
+        prefs.save() // Save to UserDefaults
+    }
     
     // generate a recommendation based on current preference
     func generateRecommendation() {

@@ -17,7 +17,7 @@ struct RecommendationOptionsView: View {
     
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: 4) {
                 Text("Your perfect destinations")
                     .font(.title)
                     .bold()
@@ -26,7 +26,7 @@ struct RecommendationOptionsView: View {
                 
                 Text("Tap card to view details")
                     .foregroundStyle(.secondary)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 4)
                 
                 ForEach(destinations) { destination in
                     DestinationCard(destination: destination) {

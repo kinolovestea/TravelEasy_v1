@@ -1,8 +1,73 @@
 **TravelEasy**
-An easy-to-use travel decision app that suggests destination taylored for you!
+An intelligent and easy-to-use travel decision app that suggests personalized destinations and plans taylored for you!
 
--Build with SwiftUI, including OOP, protocol-oriented design, MVVM architecture, centralized routing, error handling, testing, and Git version control.
+-Built with SwiftUI, featuring OOP, protocol-oriented design, MVVM architecture, CoreData persistence, REST APIs, MapKit integration, and comprehensive error handling.
 
+
+What's New in v2.0?
+
+Major Features Added
+##1. Data Management
+**UserDefaults
+
+Stores the user’s selected origin city and coordinates.
+Automatically saves and loads them for future sessions.
+Keeps essential settings lightweight and persistent.
+
+**CoreData
+
+Saves user-selected favourite destinations locally.
+Allows favourites to remain available after app restarts.
+Provides offline access and persistent storage.
+
+##2. Network Layer & REST APIs & Advanced JSON parsing
+
+Real-time weather data via WeatherAPI.com
+City geocoding with coordinate-based location search
+Advanced JSON parsing with nested Codable models
+Async/await network calls with proper error handling
+
+##3. MapKit & Core Location
+
+Interactive maps showing destination locations
+Expandable map view with location markers
+CLLocationCoordinate2D integration for precise positioning
+Dynamic flight distance calculator using coordinate-based calculations
+
+##4. Intelligent Itinerary Planning
+
+Auto-generated 5-day trip schedules
+Activity recommendations pulled from destination data
+Time-slotted daily plans (arrival, exploration, departure)
+Personalized travel tips based on temperature and activity types
+
+##5. Enhanced User Experience
+
+Multiple destination options instead of single recommendation
+Bottom tab navigation (Home, Favorites, Profile)
+Sheet-based modals for maps and itineraries
+Heart icon for quick favoriting
+Refined UI design for better outcome and UX
+
+##6.Error Handling and Reporting
+
+Centralized Error Enum: AppError with cases (invalidInput, noMatch, dataUnavailable, network)
+Validation: TravelPreferences.validate() checks for empty/invalid inputs
+Network Error Handling: Try-catch blocks in weather service
+CoreData Error Handling: Rollback on save failures
+UI Feedback: Alert dialogs display user-friendly error messages
+Console Logging: Debug prints for error tracking
+
+##Version Control Usage
+Project tracked with Git and commit history
+
+##Testing
+Passed through XCTest in TravelEasyTests file
+
+
+
+
+What's in version 1.0?
 
 ##1. Concept Implementation
 **OOP + Protocol-Oriented Design**
@@ -65,12 +130,4 @@ An easy-to-use travel decision app that suggests destination taylored for you!
   - Explains architecture, features, error handling, and testing
 
 
-## Future Work
-- Integrate Weather API (placeholder in `RecommendationView`) shown on the detail page
-- Replace local repository with CoreData or CloudKit backend
-- Dynamic origin and calculation: allow users to enter any departure city (via MapKit or CoreLocation geocoding),
-  compute real flight distances to destinations using coordinates and map them into time bands
-- Add Saved Destinations feature (favorites)
-- Support multi-user data sync
-- Support more language
 
