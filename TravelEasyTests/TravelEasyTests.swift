@@ -17,7 +17,7 @@ private extension Destination {
         country: String = "Test",
         band: DistanceBand,
         bestFor: [Mood],
-        latitude: Double = -33.8688,  // sample Sydney location
+        latitude: Double = -33.8688,  // sample location
         longitude: Double = 151.2093
     ) -> Destination {
         Destination(

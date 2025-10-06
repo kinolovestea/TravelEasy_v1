@@ -16,10 +16,11 @@ struct Weather: Codable {
 
 // Service that talks to WeatherAPI.com
 @MainActor
-final class WeatherService: ObservableObject {
-    @Published var current: Weather?   // Published so SwiftUI updates UI
-    @Published var lastCoordinate: CLLocationCoordinate2D?  // for a map pin
-    
+@Observable
+final class WeatherService {
+    var current: Weather?
+    var lastCoordinate: CLLocationCoordinate2D?
+
     private let apiKey = "23bb1f2aa91442959db82828250410"
     
     // search city, country and fetch weather by lat and longitude

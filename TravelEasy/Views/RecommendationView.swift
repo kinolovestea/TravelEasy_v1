@@ -13,7 +13,7 @@ struct RecommendationView: View {
     @Environment(RecommendationViewModel.self) private var vm
     let tryAnother: () -> Void
     
-    @StateObject private var weatherService = WeatherService() // add real-time weather
+    @State private var weatherService = WeatherService() // add real-time weather
     @State private var isFavourite = false // favourite
     @State private var showMapSheet = false
     @State private var showItinerarySheet = false // for itinerary
